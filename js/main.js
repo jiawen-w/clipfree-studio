@@ -10,15 +10,15 @@ import { renderCoverDesigner } from './tools/coverDesigner.js'
 import { renderVideoProcessor } from './tools/videoProcessor.js'
 
 const ROUTES = {
-  home: { title: '全部工具概览', sub: '— 彻底告别剪映 VIP，全功能免费本地运行', render: renderHome },
-  'audio-extract': { title: '视频本地抽音频', sub: '— 替代剪映提取音频 · 省 95% 体积', render: renderAudioExtract },
-  'subtitle-studio': { title: '智能字幕 & SRT', sub: '— 免费语音听写 · 时间轴偏移 · 竖屏断行', render: renderSubtitleStudio },
-  'bilingual-srt': { title: '双语字幕合成 & 转换', sub: '— 双 SRT 自动对齐 · 格式互转', render: renderBilingualSrt },
-  'voice-teleprompter': { title: '免费配音 & 提词器', sub: '— 神经音色朗读 · 全屏镜像提词器', render: renderVoiceTeleprompter },
-  'audio-enhance': { title: '音频降噪 & 裁剪', sub: '— 人声滤波 · 音量标准化 · 淡入淡出', render: renderAudioEnhance },
-  'cover-frames': { title: '高清抽帧 & 转 GIF', sub: '— 逐帧无损截取 · 纯 JS 离线 GIF', render: renderCoverFrames },
-  'cover-designer': { title: '爆款封面工坊', sub: '— 9:16 / 3:4 / 16:9 · 6 套高级排版预设', render: renderCoverDesigner },
-  'video-processor': { title: '视频裁剪调色导出', sub: '— 调色滤镜 · 倍速静音 · 无水印导出', render: renderVideoProcessor },
+  home: { title: '全部工具概览', sub: '彻底告别剪映 VIP，全功能免费本地运行', render: renderHome },
+  'audio-extract': { title: '视频本地抽音频', sub: '替代剪映提取音频 · 省 95% 体积', render: renderAudioExtract },
+  'subtitle-studio': { title: '智能字幕 & SRT', sub: '免费语音听写 · 时间轴偏移 · 竖屏断行', render: renderSubtitleStudio },
+  'bilingual-srt': { title: '双语字幕合成 & 转换', sub: '双 SRT 自动对齐 · 格式互转', render: renderBilingualSrt },
+  'voice-teleprompter': { title: '免费配音 & 提词器', sub: '神经音色朗读 · 全屏镜像提词器', render: renderVoiceTeleprompter },
+  'audio-enhance': { title: '音频降噪 & 裁剪', sub: '人声滤波 · 音量标准化 · 淡入淡出', render: renderAudioEnhance },
+  'cover-frames': { title: '高清抽帧 & 转 GIF', sub: '逐帧无损截取 · 纯 JS 离线 GIF', render: renderCoverFrames },
+  'cover-designer': { title: '爆款封面工坊', sub: '9:16 / 3:4 / 16:9 · 6 套高级排版预设', render: renderCoverDesigner },
+  'video-processor': { title: '视频裁剪调色导出', sub: '调色滤镜 · 倍速静音 · 无水印导出', render: renderVideoProcessor },
 }
 
 const state = {
@@ -33,6 +33,7 @@ let currentCleanup = null
 
 const stage = document.getElementById('stage')
 const sidebar = document.getElementById('sidebar')
+const sidebarBackdrop = document.getElementById('sidebarBackdrop')
 const topbarTitle = document.getElementById('topbarTitle')
 const topbarSub = document.getElementById('topbarSub')
 const toastEl = document.getElementById('toast')
@@ -73,10 +74,11 @@ function navigate(routeKey) {
 
   const route = ROUTES[key]
   topbarTitle.textContent = route.title
-  topbarSub.textContent = route.sub
+  topbarSub.textContent = `· ${route.sub}`
   stage.innerHTML = ''
   window.scrollTo({ top: 0, behavior: 'instant' })
   sidebar.classList.remove('open')
+  sidebarBackdrop.classList.remove('open')
 
   const cleanup = route.render(stage, ctx)
   if (typeof cleanup === 'function') currentCleanup = cleanup
@@ -91,9 +93,14 @@ document.querySelectorAll('[data-nav]').forEach((el) => {
   el.addEventListener('click', () => navigate(el.dataset.nav))
 })
 
-document.getElementById('menuToggle').addEventListener('click', () => {
-  sidebar.classList.toggle('open')
-})
+const toggleDrawer = (forceClose = false) => {
+  const next = forceClose ? false : !sidebar.classList.contains('open')
+  sidebar.classList.toggle('open', next)
+  sidebarBackdrop.classList.toggle('open', next)
+}
+
+document.getElementById('menuToggle').addEventListener('click', () => toggleDrawer())
+sidebarBackdrop.addEventListener('click', () => toggleDrawer(true))
 
 // BYOK Modal bindings
 const byokModal = document.getElementById('byokModal')
@@ -108,6 +115,14 @@ const openByok = () => {
 }
 document.getElementById('btnOpenByok').addEventListener('click', openByok)
 document.getElementById('closeByok').addEventListener('click', () => byokModal.classList.remove('open'))
+byokModal.addEventListener('click', (e) => {
+  if (e.target === byokModal) byokModal.classList.remove('open')
+})
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && byokModal.classList.contains('open')) {
+    byokModal.classList.remove('open')
+  }
+})
 
 document.querySelectorAll('.preset-asr').forEach((btn) => {
   btn.addEventListener('click', () => {

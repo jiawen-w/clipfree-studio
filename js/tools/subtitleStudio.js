@@ -116,13 +116,22 @@ export function renderSubtitleStudio(container, ctx) {
   const listEl = container.querySelector('#subEditorList')
   const totalEl = container.querySelector('#subTotal')
   const downSrtBtn = container.querySelector('#btnDownSrt')
+  const downVttBtn = container.querySelector('#btnDownVtt')
+  const downLrcBtn = container.querySelector('#btnDownLrc')
+  const downTxtBtn = container.querySelector('#btnDownTxt')
+  const sendToBiBtn = container.querySelector('#btnSendToBi')
   const liveInterim = container.querySelector('#liveInterim')
   const listenBtn = container.querySelector('#btnToggleListen')
 
   const renderList = () => {
     const subs = ctx.state.subtitles
+    const empty = subs.length === 0
     totalEl.textContent = `${subs.length} 条`
-    downSrtBtn.disabled = subs.length === 0
+    downSrtBtn.disabled = empty
+    downVttBtn.disabled = empty
+    downLrcBtn.disabled = empty
+    downTxtBtn.disabled = empty
+    sendToBiBtn.disabled = empty
 
     if (!subs.length) {
       listEl.innerHTML = `<div class="empty-state">暂无字幕<br /><span style="font-size:12px;">点击左侧「开始免费听写」「导入 SRT」或「载入示例字幕」</span></div>`

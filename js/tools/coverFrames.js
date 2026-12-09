@@ -31,8 +31,10 @@ export function renderCoverFrames(container, ctx) {
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- GIF Maker -->
+      <!-- Right Column: GIF Maker + Captured Frames Gallery (Balanced Layout) -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
         <div class="panel">
           <div class="panel-head">
             <div class="panel-title">🔁 离线 GIF 动图制作</div>
@@ -45,7 +47,7 @@ export function renderCoverFrames(container, ctx) {
                 <input type="number" class="input mono" id="gifStart" value="0" min="0" step="0.5" />
               </div>
               <div class="field">
-                <label><span>时长(秒)</span></label>
+                <label><span>时长(0.5~8秒)</span></label>
                 <input type="number" class="input mono" id="gifDur" value="3" min="0.5" max="8" step="0.5" />
               </div>
               <div class="field">
@@ -63,18 +65,17 @@ export function renderCoverFrames(container, ctx) {
             <div id="gifResult" style="margin-top:12px;"></div>
           </div>
         </div>
-      </div>
 
-      <!-- Right Captured Frames Gallery -->
-      <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">已截取的高清候选封面（<span id="cfCount">0</span>）</div>
-          <button class="btn btn-ghost btn-sm" id="btnClearFrames">清空画廊</button>
-        </div>
-        <div class="panel-body">
-          <div id="frameGallery" class="frame-grid">
-            <div class="empty-state" style="grid-column:1/-1;">
-              截取的画面会显示在这里，支持一键下载 PNG 或直接「送到爆款封面工坊」加标题排版
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">已截取的高清候选封面（<span id="cfCount">0</span>）</div>
+            <button class="btn btn-ghost btn-sm" id="btnClearFrames">清空画廊</button>
+          </div>
+          <div class="panel-body">
+            <div id="frameGallery" class="frame-grid">
+              <div class="empty-state" style="grid-column:1/-1;">
+                截取的画面会显示在这里，支持一键下载 PNG 或直接「送到爆款封面工坊」加标题排版
+              </div>
             </div>
           </div>
         </div>
@@ -251,9 +252,31 @@ export function renderCoverFrames(container, ctx) {
     ctx.toast('GIF 动图本地合成完成！')
   })
 
+  const gifStartInput = container.querySelector('#gifStart')
+  const gifDurInput = container.querySelector('#gifDur')
+
+  const clampGifInputs = () => {
+    let s = Number(gifStartInput.value)
+    if (Number.isNaN(s) || s < 0) s = 0
+    if (video.duration && s >= video.duration) s = Math.max(0, Number((video.duration - 0.5).toFixed(1)))
+    gifStartInput.value = s
+
+    let d = Number(gifDurInput.value)
+    if (Number.isNaN(d) || d < 0.5) d = 0.5
+    if (d > 8) d = 8
+    gifDurInput.value = d
+  }
+  gifStartInput.addEventListener('change', clampGifInputs)
+  gifDurInput.addEventListener('change', clampGifInputs)
+
   container.querySelector('#btnClearFrames').addEventListener('click', () => {
+    if (!capturedFrames.length) {
+      ctx.toast('画廊已经是空的')
+      return
+    }
     capturedFrames = []
     renderGallery()
+    ctx.toast('已清空候选封面画廊')
   })
 
   return () => {

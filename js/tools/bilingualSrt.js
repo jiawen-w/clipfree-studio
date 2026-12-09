@@ -81,7 +81,7 @@ export function renderBilingualSrt(container, ctx) {
     rowsEl.innerHTML = ''
     subs.forEach((it, idx) => {
       const row = document.createElement('div')
-      row.style.cssText = 'display:grid;grid-template-columns:100px 1fr 1fr;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border);'
+      row.className = 'bi-edit-row'
       row.innerHTML = `
         <div class="mono" style="font-size:11px;color:var(--text-3);padding-top:4px;">
           <div>#${idx + 1}</div>
@@ -152,7 +152,17 @@ export function renderBilingualSrt(container, ctx) {
   })
   container.querySelector('#btnExportOnlyTrans').addEventListener('click', () => {
     if (!ctx.state.subtitles.length) return ctx.toast('暂无字幕可导出')
-    downloadText(exportSrt(ctx.state.subtitles, 'translated'), 'clipfree_translated.srt')
+    const translatedCount = ctx.state.subtitles.filter((s) => (s.translated || '').trim()).length
+    if (translatedCount === 0) {
+      return ctx.toast('当前没有译文内容，请先合并第二语言 SRT 或点击 AI 翻译')
+    }
+    const content = exportSrt(ctx.state.subtitles, 'translated')
+    downloadText(content, 'clipfree_translated.srt')
+    if (translatedCount < ctx.state.subtitles.length) {
+      ctx.toast(`已导出 ${translatedCount} 条有译文的字幕（跳过了 ${ctx.state.subtitles.length - translatedCount} 条空白译文）`)
+    } else {
+      ctx.toast('已导出纯译文 SRT')
+    }
   })
 
   renderRows()

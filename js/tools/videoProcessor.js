@@ -127,6 +127,21 @@ export function renderVideoProcessor(container, ctx) {
     })
   })
 
+  const clampTrimInputs = () => {
+    const maxDur = video.duration ? Number(video.duration.toFixed(1)) : 3600
+    let s = Number(startInput.value)
+    let e = Number(endInput.value)
+    if (Number.isNaN(s) || s < 0) s = 0
+    if (s > maxDur - 0.5) s = Math.max(0, Number((maxDur - 0.5).toFixed(1)))
+    if (Number.isNaN(e) || e < s + 0.5) e = Math.min(maxDur, Number((s + 0.5).toFixed(1)))
+    if (e > maxDur) e = maxDur
+    startInput.value = s
+    endInput.value = e
+  }
+
+  startInput.addEventListener('change', clampTrimInputs)
+  endInput.addEventListener('change', clampTrimInputs)
+
   speedSelect.addEventListener('change', () => {
     video.playbackRate = Number(speedSelect.value)
   })

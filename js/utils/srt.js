@@ -87,10 +87,16 @@ export function exportSrt(items, mode = 'original') {
   return items
     .map((it, idx) => {
       let body = it.text
-      if (mode === 'bilingual' && it.translated) body = `${it.text}\n${it.translated}`
-      else if (mode === 'translated' && it.translated) body = it.translated
+      if (mode === 'bilingual') {
+        body = it.translated ? `${it.text}\n${it.translated}` : it.text
+      } else if (mode === 'translated') {
+        body = (it.translated || '').trim()
+      }
+      if (!body) return null
       return `${idx + 1}\n${formatSrtTime(it.start)} --> ${formatSrtTime(it.end)}\n${body}`
     })
+    .filter(Boolean)
+    .map((block, newIdx) => block.replace(/^\d+/, String(newIdx + 1)))
     .join('\n\n')
 }
 
@@ -142,18 +148,49 @@ export function mergeBilingualSubtitles(primary, secondary) {
 }
 
 export function cleanFillerWords(items) {
-  const fillerRegex = /^(嗯+|啊+|呃+|那个|就是说|然后呢|其实吧)[，,、\s]*/g
-  return items.map((it) => ({
-    ...it,
-    text: it.text
-      .replace(fillerRegex, '')
-      .replace(/[，,]\s*(嗯+|啊+|呃+)[，,]/g, '，')
+  const leadingFiller = /^(嗯+|啊+|呃+|额+|那个|就是说|然后呢|其实吧)[，,、\s]*/
+  const midFiller = /([，,、\s]+)(嗯+|啊+|呃+|额+|那个|就是说)(?=[，,、\s]|$)/g
+  const inlineFiller = /(?:嗯+|啊+|呃+)(?=那个)|(?<=一下|这个|其实)(?:啊|嗯|呃)+(?=那个|真|我|你|他)|(?:啊|嗯|呃)+那个/g
+  const trailingFiller = /[，,、\s]*(嗯+|啊+|呃+|额+)(?=[。！!？?]*$)/g
+
+  return items.map((it) => {
+    let txt = it.text
+    // Repeatedly strip chained leading fillers (e.g. "嗯，那个，啊，")
+    let prev
+    do {
+      prev = txt
+      txt = txt.replace(leadingFiller, '')
+    } while (txt !== prev)
+
+    txt = txt
+      .replace(midFiller, '$1')
+      .replace(inlineFiller, '')
+      .replace(trailingFiller, '')
+      .replace(/^[，,、\s]+/, '')
+      .replace(/[，,]{2,}/g, '，')
       .replace(/\s+/g, ' ')
-      .trim(),
-  }))
+      .trim()
+
+    return { ...it, text: txt || it.text }
+  })
 }
 
 export function splitLongSubtitles(items, maxChars = 18) {
+  const puncts = ['。', '！', '？', '!', '?', '；', ';', '，', ',', '、', ' ']
+  const findBreakPos = (str, limit) => {
+    // 1. Prefer natural punctuation within [limit * 0.35, limit + 2]
+    const searchEnd = Math.min(str.length - 1, limit + 2)
+    let best = -1
+    for (const p of puncts) {
+      const idx = str.lastIndexOf(p, searchEnd)
+      if (idx >= Math.floor(limit * 0.35)) {
+        best = Math.max(best, idx + 1)
+      }
+    }
+    if (best !== -1 && best < str.length) return best
+    return limit
+  }
+
   const result = []
   for (const it of items) {
     if (it.text.length <= maxChars) {
@@ -163,11 +200,10 @@ export function splitLongSubtitles(items, maxChars = 18) {
     const chunks = []
     let remaining = it.text
     while (remaining.length > maxChars) {
-      let cut = remaining.lastIndexOf('，', maxChars)
-      if (cut < maxChars * 0.45) cut = remaining.lastIndexOf(' ', maxChars)
-      if (cut < maxChars * 0.45) cut = maxChars
+      const cut = findBreakPos(remaining, maxChars)
       chunks.push(remaining.slice(0, cut).trim())
-      remaining = remaining.slice(cut).replace(/^[，,\s]+/, '').trim()
+      remaining = remaining.slice(cut).replace(/^[，,、\s]+/, '').trim()
+      if (!remaining) break
     }
     if (remaining) chunks.push(remaining)
 

@@ -74,7 +74,7 @@ export async function transcribeWithByok(wavBlob, duration, cfg) {
 
 export async function translateWithByok(items, targetLang, polish, cfg) {
   if (!cfg.llmApiKey.trim()) {
-    throw new Error('请先点击右上角「可选 AI 引擎」填入 LLM API Key，或使用左侧「双文件合并」免费离线合成双语字幕。')
+    throw new Error('请先点击右上角「可选 AI」填入 LLM API Key，或使用「免费离线双语合并」合成双语字幕。')
   }
 
   const res = await fetch(`${cfg.llmBaseUrl.replace(/\/+$/, '')}/chat/completions`, {

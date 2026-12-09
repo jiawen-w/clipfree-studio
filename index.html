@@ -94,6 +94,8 @@
       </div>
     </aside>
 
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
     <!-- Main Workspace -->
     <div class="main-wrap">
       <header class="topbar">
@@ -101,12 +103,12 @@
           <button class="menu-toggle" id="menuToggle" aria-label="切换菜单">☰</button>
           <div class="page-breadcrumb">
             <span id="topbarTitle">全部工具概览</span>
-            <span class="sub" id="topbarSub">— 彻底告别剪映 VIP，全功能免费本地运行</span>
+            <span class="sub" id="topbarSub">彻底告别剪映 VIP，全功能免费本地运行</span>
           </div>
         </div>
         <div class="topbar-right">
           <button class="btn btn-ghost btn-sm" id="btnOpenByok" title="可选配置自带 API Key 实现云端 Whisper/LLM 增强">
-            ⚡ 可选 AI 引擎 <span id="byokDot" style="width:7px;height:7px;border-radius:50%;background:#52525b;display:inline-block;"></span>
+            ⚡ <span class="hide-xs">可选</span> AI <span id="byokDot" style="width:7px;height:7px;border-radius:50%;background:#52525b;display:inline-block;"></span>
           </button>
           <a
             class="btn btn-ghost btn-sm"
@@ -115,7 +117,7 @@
             target="_blank"
             rel="noopener"
           >
-            ★ GitHub 开源
+            ★ GitHub<span class="hide-xs"> 开源</span>
           </a>
         </div>
       </header>
@@ -127,14 +129,14 @@
   <!-- Optional BYOK API Settings Modal (100% Optional, all core tools work free without it) -->
   <div class="modal-backdrop" id="byokModal">
     <div class="modal">
-      <div class="panel-head">
-        <div>
+      <div class="panel-head" style="flex-wrap:nowrap;align-items:flex-start;">
+        <div style="min-width:0;">
           <div class="panel-title">可选云端 AI 增强（BYOK 自带密钥）</div>
-          <div style="font-size:11px;color:var(--text-3);margin-top:2px;">
+          <div style="font-size:11px;color:var(--text-3);margin-top:4px;line-height:1.5;">
             本站所有基础功能 100% 免费免 Key 使用；如需超长视频高精度转写或大模型一键翻译，可填入你自己的免费/低价 API Key（仅存本地浏览器）
           </div>
         </div>
-        <button class="btn btn-ghost btn-sm" id="closeByok">✕</button>
+        <button class="btn btn-ghost btn-sm" id="closeByok" style="flex-shrink:0;">✕</button>
       </div>
       <div class="panel-body">
         <div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--amber);">1. 语音转字幕引擎（OpenAI 兼容 /audio/transcriptions）</div>

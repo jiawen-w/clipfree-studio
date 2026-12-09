@@ -239,52 +239,98 @@ export function renderCoverDesigner(container, ctx) {
 
     // 4. Top-left Badge
     const badgeText = badgeInput.value.trim()
+    let topSafeY = pad
     if (badgeText) {
-      c.font = `700 ${Math.round(w * 0.024)}px -apple-system, "PingFang SC", sans-serif`
+      const badgeFontSize = Math.max(18, Math.round(Math.min(w, h) * 0.03))
+      c.font = `700 ${badgeFontSize}px -apple-system, "PingFang SC", sans-serif`
       const tw = c.measureText(badgeText).width
-      const bh = Math.round(w * 0.048)
-      const bw = tw + bh * 0.9
+      const bh = Math.round(badgeFontSize * 1.9)
+      const bw = Math.min(w - pad * 2, tw + bh * 0.9)
       c.fillStyle = p.badgeBg
       roundRect(c, pad, pad, bw, bh, 10)
       c.fill()
       c.fillStyle = p.badgeText
       c.textBaseline = 'middle'
-      c.fillText(badgeText, pad + bh * 0.45, pad + bh / 2 + 1)
+      c.fillText(badgeText, pad + bh * 0.45, pad + bh / 2 + 1, bw - bh * 0.7)
+      topSafeY = pad + bh + 36
     }
 
-    // 5. Main Title (bottom-left editorial layout)
-    const fontSize = Number(sizeInput.value)
-    const lines = (titleInput.value || '').split('\n').filter(Boolean)
-    const lineHeight = fontSize * 1.22
-    const subText = subInput.value.trim()
-    const bottomBlockH = lines.length * lineHeight + (subText ? fontSize * 0.65 : 0)
-    let startY = h - pad - bottomBlockH
-
-    // Accent bar
-    c.fillStyle = p.accentColor
-    c.fillRect(pad, startY - 24, 86, 8)
-
-    c.font = `900 ${fontSize}px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif`
-    c.textBaseline = 'top'
-    lines.forEach((line, idx) => {
-      const y = startY + idx * lineHeight
-      if (!p.light) {
-        c.shadowColor = 'rgba(0,0,0,0.65)'
-        c.shadowBlur = 22
-        c.shadowOffsetY = 6
+    // Helper: wrap text into lines without horizontal glyph squishing
+    const maxTextWidth = w - pad * 2
+    const wrapLines = (rawText, size) => {
+      c.font = `900 ${size}px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif`
+      const out = []
+      const paragraphs = rawText.split('\n')
+      for (const para of paragraphs) {
+        const trimmed = para.trim()
+        if (!trimmed) continue
+        let current = ''
+        for (const ch of trimmed) {
+          const next = current + ch
+          if (current && c.measureText(next).width > maxTextWidth) {
+            out.push(current)
+            current = ch
+          } else {
+            current = next
+          }
+        }
+        if (current) out.push(current)
       }
-      c.fillStyle = idx === 1 && p.id === 'viral-yellow' ? '#ffffff' : p.titleColor
-      c.fillText(line, pad, y, w - pad * 2)
-      c.shadowBlur = 0
-      c.shadowOffsetY = 0
-    })
+      return out
+    }
 
-    // 6. Subtitle
-    if (subText) {
-      const subSize = Math.max(22, Math.round(fontSize * 0.32))
-      c.font = `500 ${subSize}px -apple-system, "PingFang SC", sans-serif`
-      c.fillStyle = p.subColor
-      c.fillText(subText, pad, startY + lines.length * lineHeight + 14, w - pad * 2)
+    // 5. Main Title & Subtitle with automatic safe font scaling (never clips or overlaps badge)
+    const rawTitle = (titleInput.value || '').trim()
+    const subText = subInput.value.trim()
+    const hasAnyText = Boolean(rawTitle || subText)
+
+    if (hasAnyText) {
+      let fontSize = Number(sizeInput.value)
+      let wrappedLines = rawTitle ? wrapLines(rawTitle, fontSize) : []
+      let subSize = Math.max(20, Math.round(fontSize * 0.32))
+      const availableH = Math.max(120, h - pad - topSafeY - 32)
+
+      // Shrink font proportionally if title block exceeds vertical safe zone
+      while (fontSize > 28) {
+        const lh = fontSize * 1.22
+        subSize = Math.max(18, Math.round(fontSize * 0.32))
+        const subH = subText ? subSize * 1.5 + 14 : 0
+        const blockH = wrappedLines.length * lh + subH
+        if (blockH <= availableH) break
+        fontSize = Math.max(28, fontSize - 4)
+        wrappedLines = rawTitle ? wrapLines(rawTitle, fontSize) : []
+      }
+
+      const lineHeight = fontSize * 1.22
+      const subH = subText ? subSize * 1.5 + 14 : 0
+      const bottomBlockH = wrappedLines.length * lineHeight + subH
+      const startY = Math.max(topSafeY + 24, h - pad - bottomBlockH)
+
+      // Accent bar (only rendered when title or subtitle exists)
+      c.fillStyle = p.accentColor
+      c.fillRect(pad, startY - 22, 86, 8)
+
+      c.font = `900 ${fontSize}px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif`
+      c.textBaseline = 'top'
+      wrappedLines.forEach((line, idx) => {
+        const y = startY + idx * lineHeight
+        if (!p.light) {
+          c.shadowColor = 'rgba(0,0,0,0.65)'
+          c.shadowBlur = 22
+          c.shadowOffsetY = 6
+        }
+        c.fillStyle = idx === 1 && p.id === 'viral-yellow' ? '#ffffff' : p.titleColor
+        c.fillText(line, pad, y)
+        c.shadowBlur = 0
+        c.shadowOffsetY = 0
+      })
+
+      // 6. Subtitle
+      if (subText) {
+        c.font = `500 ${subSize}px -apple-system, "PingFang SC", sans-serif`
+        c.fillStyle = p.subColor
+        c.fillText(subText, pad, startY + wrappedLines.length * lineHeight + 14, maxTextWidth)
+      }
     }
   }
 

@@ -156,12 +156,24 @@ export function renderVoiceTeleprompter(container, ctx) {
 
   // Fullscreen Teleprompter
   const launchTeleprompter = () => {
+    if (!scriptEl.value.trim()) {
+      ctx.toast('请先输入口播文案再启动提词器')
+      return
+    }
     const root = document.getElementById('teleprompterRoot')
     let playing = true
     let speed = Number(speedInput.value)
     let fontSize = Number(fontInput.value)
     let mirrored = mirrorInput.checked
     let lastTs = 0
+
+    const syncMainControls = () => {
+      speedInput.value = speed
+      container.querySelector('#tpSpeedVal').textContent = `${speed} px/s`
+      fontInput.value = fontSize
+      container.querySelector('#tpFontVal').textContent = `${fontSize} px`
+      mirrorInput.checked = mirrored
+    }
 
     root.innerHTML = `
       <div class="teleprompter-fullscreen">
@@ -173,7 +185,7 @@ export function renderVoiceTeleprompter(container, ctx) {
           </div>
           <div style="display:flex;gap:14px;align-items:center;font-size:12px;">
             <span>速度 <strong class="mono" id="tpLiveSpd">${speed}</strong></span>
-            <input type="range" id="tpLiveSpeedRange" min="10" max="150" value="${speed}" style="width:110px;" />
+            <input type="range" id="tpLiveSpeedRange" min="10" max="140" value="${speed}" style="width:110px;" />
             <span>字号 <strong class="mono" id="tpLiveFnt">${fontSize}</strong></span>
             <input type="range" id="tpLiveFontRange" min="28" max="96" value="${fontSize}" style="width:100px;" />
             <button class="btn btn-danger btn-sm" id="tpExit">✕ 退出 (Esc)</button>
@@ -189,7 +201,7 @@ export function renderVoiceTeleprompter(container, ctx) {
     const stage = root.querySelector('#tpStage')
     const textEl = root.querySelector('#tpText')
     const playBtn = root.querySelector('#tpPlayPause')
-    textEl.textContent = scriptEl.value || DEFAULT_SCRIPT
+    textEl.textContent = scriptEl.value
 
     const tick = (ts) => {
       if (!lastTs) lastTs = ts
@@ -210,14 +222,15 @@ export function renderVoiceTeleprompter(container, ctx) {
     const close = () => {
       cancelAnimationFrame(rafId)
       window.removeEventListener('keydown', onKey)
+      syncMainControls()
       root.innerHTML = ''
     }
 
     const onKey = (e) => {
       if (e.code === 'Space') { e.preventDefault(); togglePlay() }
       else if (e.code === 'Escape') close()
-      else if (e.code === 'ArrowUp') { speed = Math.min(150, speed + 8); root.querySelector('#tpLiveSpd').textContent = speed; root.querySelector('#tpLiveSpeedRange').value = speed }
-      else if (e.code === 'ArrowDown') { speed = Math.max(10, speed - 8); root.querySelector('#tpLiveSpd').textContent = speed; root.querySelector('#tpLiveSpeedRange').value = speed }
+      else if (e.code === 'ArrowUp') { speed = Math.min(140, speed + 8); root.querySelector('#tpLiveSpd').textContent = speed; root.querySelector('#tpLiveSpeedRange').value = speed; syncMainControls() }
+      else if (e.code === 'ArrowDown') { speed = Math.max(10, speed - 8); root.querySelector('#tpLiveSpd').textContent = speed; root.querySelector('#tpLiveSpeedRange').value = speed; syncMainControls() }
     }
     window.addEventListener('keydown', onKey)
 
@@ -227,15 +240,18 @@ export function renderVoiceTeleprompter(container, ctx) {
       mirrored = !mirrored
       textEl.classList.toggle('mirrored', mirrored)
       e.target.textContent = mirrored ? '✓ 已镜像' : '⇄ 镜像'
+      syncMainControls()
     })
     root.querySelector('#tpLiveSpeedRange').addEventListener('input', (e) => {
       speed = Number(e.target.value)
       root.querySelector('#tpLiveSpd').textContent = speed
+      syncMainControls()
     })
     root.querySelector('#tpLiveFontRange').addEventListener('input', (e) => {
       fontSize = Number(e.target.value)
       textEl.style.fontSize = `${fontSize}px`
       root.querySelector('#tpLiveFnt').textContent = fontSize
+      syncMainControls()
     })
     root.querySelector('#tpExit').addEventListener('click', close)
   }

@@ -110,17 +110,30 @@ export function renderAudioEnhance(container, ctx) {
     requestAnimationFrame(() => drawWaveform(waveCanvas, rawBuffer, { color: '#f5a623', startSec: 0, endSec: dur }))
   }
 
-  const redrawSelection = () => {
-    if (!rawBuffer) return
-    const s = Number(startSlider.value)
-    const e = Math.max(s + 0.1, Number(endSlider.value))
+  const redrawSelection = (changed) => {
+    let s = Number(startSlider.value)
+    let e = Number(endSlider.value)
+    const maxDur = Number(endSlider.max) || 10
+    if (changed === 'start' && s >= e - 0.1) {
+      e = Math.min(maxDur, Number((s + 0.1).toFixed(1)))
+      if (e <= s) s = Math.max(0, Number((e - 0.1).toFixed(1)))
+      startSlider.value = s
+      endSlider.value = e
+    } else if (changed === 'end' && e <= s + 0.1) {
+      s = Math.max(0, Number((e - 0.1).toFixed(1)))
+      if (e <= s) e = Math.min(maxDur, Number((s + 0.1).toFixed(1)))
+      startSlider.value = s
+      endSlider.value = e
+    }
     container.querySelector('#enhStartVal').textContent = `${s.toFixed(1)}s`
     container.querySelector('#enhEndVal').textContent = `${e.toFixed(1)}s`
-    drawWaveform(waveCanvas, rawBuffer, { color: '#f5a623', startSec: s, endSec: e })
+    if (rawBuffer) {
+      drawWaveform(waveCanvas, rawBuffer, { color: '#f5a623', startSec: s, endSec: e })
+    }
   }
 
-  startSlider.addEventListener('input', redrawSelection)
-  endSlider.addEventListener('input', redrawSelection)
+  startSlider.addEventListener('input', () => redrawSelection('start'))
+  endSlider.addEventListener('input', () => redrawSelection('end'))
   gainSlider.addEventListener('input', () => { container.querySelector('#enhGainVal').textContent = `${gainSlider.value} dB` })
   fadeInSlider.addEventListener('input', () => { container.querySelector('#enhFadeInVal').textContent = `${fadeInSlider.value}s` })
   fadeOutSlider.addEventListener('input', () => { container.querySelector('#enhFadeOutVal').textContent = `${fadeOutSlider.value}s` })
