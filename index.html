@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipFree Studio — 100% 免费开源的剪映替代工作站</title>
+  <meta name="description" content="100% 免费、零订阅、浏览器本地运行的剪映替代工具集：抽音频、智能字幕 SRT、双语合并翻译、免费配音与提词器、视频抽帧转 GIF、爆款封面工坊、视频调色裁剪、音频降噪增强。" />
+  <link rel="stylesheet" href="./styles/studio.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Precision Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand" data-nav="home">
+        <div class="brand-mark">✂</div>
+        <div>
+          <div class="brand-name">
+            ClipFree
+            <span class="brand-pill">FREE</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div>
+          <div class="nav-group-label">工作站总览</div>
+          <div class="nav-list">
+            <button class="nav-item active" data-nav="home">
+              <span class="nav-icon">◈</span>
+              <span>全部工具概览</span>
+              <span class="nav-tag">8 工具</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="nav-group-label">字幕与声音（替 VIP）</div>
+          <div class="nav-list">
+            <button class="nav-item" data-nav="audio-extract">
+              <span class="nav-icon">♫</span>
+              <span>视频抽音频 WAV</span>
+              <span class="nav-tag">本地</span>
+            </button>
+            <button class="nav-item" data-nav="subtitle-studio">
+              <span class="nav-icon">💬</span>
+              <span>智能字幕 &amp; SRT</span>
+              <span class="nav-tag">免费</span>
+            </button>
+            <button class="nav-item" data-nav="bilingual-srt">
+              <span class="nav-icon">⇄</span>
+              <span>双语合并 &amp; 转换</span>
+              <span class="nav-tag">SRT</span>
+            </button>
+            <button class="nav-item" data-nav="voice-teleprompter">
+              <span class="nav-icon">🎙</span>
+              <span>配音朗读 &amp; 提词器</span>
+              <span class="nav-tag">全屏</span>
+            </button>
+            <button class="nav-item" data-nav="audio-enhance">
+              <span class="nav-icon">〰</span>
+              <span>音频降噪 &amp; 裁剪</span>
+              <span class="nav-tag">人声</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="nav-group-label">画面、封面与后期</div>
+          <div class="nav-list">
+            <button class="nav-item" data-nav="cover-frames">
+              <span class="nav-icon">🎞</span>
+              <span>高清抽帧 &amp; 转 GIF</span>
+              <span class="nav-tag">无损</span>
+            </button>
+            <button class="nav-item" data-nav="cover-designer">
+              <span class="nav-icon">✦</span>
+              <span>爆款封面工坊</span>
+              <span class="nav-tag">6预设</span>
+            </button>
+            <button class="nav-item" data-nav="video-processor">
+              <span class="nav-icon">🎬</span>
+              <span>视频裁剪调色导出</span>
+              <span class="nav-tag">无水印</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="privacy-badge">
+          <span class="pulse-dot"></span>
+          <span>100% 浏览器本地处理 · 永不上传原片</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="切换菜单">☰</button>
+          <div class="page-breadcrumb">
+            <span id="topbarTitle">全部工具概览</span>
+            <span class="sub" id="topbarSub">— 彻底告别剪映 VIP，全功能免费本地运行</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-ghost btn-sm" id="btnOpenByok" title="可选配置自带 API Key 实现云端 Whisper/LLM 增强">
+            ⚡ 可选 AI 引擎 <span id="byokDot" style="width:7px;height:7px;border-radius:50%;background:#52525b;display:inline-block;"></span>
+          </button>
+          <a
+            class="btn btn-ghost btn-sm"
+            id="githubLink"
+            href="https://github.com/jiawen-w/clipfree-studio"
+            target="_blank"
+            rel="noopener"
+          >
+            ★ GitHub 开源
+          </a>
+        </div>
+      </header>
+
+      <main class="content-stage" id="stage"></main>
+    </div>
+  </div>
+
+  <!-- Optional BYOK API Settings Modal (100% Optional, all core tools work free without it) -->
+  <div class="modal-backdrop" id="byokModal">
+    <div class="modal">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">可选云端 AI 增强（BYOK 自带密钥）</div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:2px;">
+            本站所有基础功能 100% 免费免 Key 使用；如需超长视频高精度转写或大模型一键翻译，可填入你自己的免费/低价 API Key（仅存本地浏览器）
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="closeByok">✕</button>
+      </div>
+      <div class="panel-body">
+        <div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--amber);">1. 语音转字幕引擎（OpenAI 兼容 /audio/transcriptions）</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn btn-ghost btn-sm preset-asr" data-url="https://api.groq.com/openai/v1" data-model="whisper-large-v3-turbo">Groq 免费额度 (Whisper V3 Turbo)</button>
+          <button class="btn btn-ghost btn-sm preset-asr" data-url="https://api.siliconflow.cn/v1" data-model="FunAudioLLM/SenseVoiceSmall">硅基流动 (SenseVoice)</button>
+          <button class="btn btn-ghost btn-sm preset-asr" data-url="https://api.openai.com/v1" data-model="whisper-1">OpenAI Whisper</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field"><label>ASR Base URL</label><input class="input" id="byokAsrUrl" /></div>
+          <div class="field"><label>ASR Model</label><input class="input" id="byokAsrModel" /></div>
+        </div>
+        <div class="field"><label>ASR API Key（可选）</label><input class="input" id="byokAsrKey" type="password" placeholder="留空则使用浏览器免费实时听写" /></div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+
+        <div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--teal);">2. 大模型翻译与润色引擎（OpenAI 兼容 /chat/completions）</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn btn-ghost btn-sm preset-llm" data-url="https://api.deepseek.com/v1" data-model="deepseek-chat">DeepSeek</button>
+          <button class="btn btn-ghost btn-sm preset-llm" data-url="https://api.siliconflow.cn/v1" data-model="Qwen/Qwen2.5-72B-Instruct">硅基流动 Qwen2.5</button>
+          <button class="btn btn-ghost btn-sm preset-llm" data-url="https://api.openai.com/v1" data-model="gpt-4o-mini">OpenAI GPT-4o-mini</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field"><label>LLM Base URL</label><input class="input" id="byokLlmUrl" /></div>
+          <div class="field"><label>LLM Model</label><input class="input" id="byokLlmModel" /></div>
+        </div>
+        <div class="field"><label>LLM API Key（可选）</label><input class="input" id="byokLlmKey" type="password" placeholder="留空则使用内置免费离线校对与双语合并" /></div>
+      </div>
+      <div class="panel-head" style="justify-content:flex-end;border-top:1px solid var(--border);border-bottom:none;">
+        <button class="btn btn-ghost btn-sm" id="clearByok">清空 Key</button>
+        <button class="btn btn-primary btn-sm" id="saveByok">✓ 保存到本地</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Teleprompter Container -->
+  <div id="teleprompterRoot"></div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
