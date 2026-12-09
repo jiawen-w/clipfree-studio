@@ -12,7 +12,7 @@
     <!-- Left Precision Sidebar -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand" data-nav="home">
-        <div class="brand-mark">✂</div>
+        <div class="brand-mark" data-ico="scissors" data-ico-size="17"></div>
         <div>
           <div class="brand-name">
             ClipFree
@@ -26,7 +26,7 @@
           <div class="nav-group-label">工作站总览</div>
           <div class="nav-list">
             <button class="nav-item active" data-nav="home">
-              <span class="nav-icon">◈</span>
+              <span class="nav-icon" data-ico="grid" data-ico-size="16"></span>
               <span>全部工具概览</span>
               <span class="nav-tag">8 工具</span>
             </button>
@@ -37,27 +37,27 @@
           <div class="nav-group-label">字幕与声音（替 VIP）</div>
           <div class="nav-list">
             <button class="nav-item" data-nav="audio-extract">
-              <span class="nav-icon">♫</span>
+              <span class="nav-icon" data-ico="waveform" data-ico-size="16"></span>
               <span>视频抽音频 WAV</span>
               <span class="nav-tag">本地</span>
             </button>
             <button class="nav-item" data-nav="subtitle-studio">
-              <span class="nav-icon">💬</span>
+              <span class="nav-icon" data-ico="subtitles" data-ico-size="16"></span>
               <span>智能字幕 &amp; SRT</span>
               <span class="nav-tag">免费</span>
             </button>
             <button class="nav-item" data-nav="bilingual-srt">
-              <span class="nav-icon">⇄</span>
+              <span class="nav-icon" data-ico="bilingual" data-ico-size="16"></span>
               <span>双语合并 &amp; 转换</span>
               <span class="nav-tag">SRT</span>
             </button>
             <button class="nav-item" data-nav="voice-teleprompter">
-              <span class="nav-icon">🎙</span>
+              <span class="nav-icon" data-ico="mic" data-ico-size="16"></span>
               <span>配音朗读 &amp; 提词器</span>
               <span class="nav-tag">全屏</span>
             </button>
             <button class="nav-item" data-nav="audio-enhance">
-              <span class="nav-icon">〰</span>
+              <span class="nav-icon" data-ico="sliders" data-ico-size="16"></span>
               <span>音频降噪 &amp; 裁剪</span>
               <span class="nav-tag">人声</span>
             </button>
@@ -68,17 +68,17 @@
           <div class="nav-group-label">画面、封面与后期</div>
           <div class="nav-list">
             <button class="nav-item" data-nav="cover-frames">
-              <span class="nav-icon">🎞</span>
+              <span class="nav-icon" data-ico="film" data-ico-size="16"></span>
               <span>高清抽帧 &amp; 转 GIF</span>
               <span class="nav-tag">无损</span>
             </button>
             <button class="nav-item" data-nav="cover-designer">
-              <span class="nav-icon">✦</span>
+              <span class="nav-icon" data-ico="sparkles" data-ico-size="16"></span>
               <span>爆款封面工坊</span>
               <span class="nav-tag">6预设</span>
             </button>
             <button class="nav-item" data-nav="video-processor">
-              <span class="nav-icon">🎬</span>
+              <span class="nav-icon" data-ico="clapper" data-ico-size="16"></span>
               <span>视频裁剪调色导出</span>
               <span class="nav-tag">无水印</span>
             </button>
@@ -108,7 +108,9 @@
         </div>
         <div class="topbar-right">
           <button class="btn btn-ghost btn-sm" id="btnOpenByok" title="可选配置自带 API Key 实现云端 Whisper/LLM 增强">
-            ⚡ <span class="hide-xs">可选</span> AI <span id="byokDot" style="width:7px;height:7px;border-radius:50%;background:#52525b;display:inline-block;"></span>
+            <span data-ico="zap" data-ico-size="14" style="color:var(--amber);"></span>
+            <span><span class="hide-xs">可选</span> AI</span>
+            <span id="byokDot" style="width:7px;height:7px;border-radius:50%;background:#52525b;display:inline-block;"></span>
           </button>
           <a
             class="btn btn-ghost btn-sm"
@@ -117,7 +119,8 @@
             target="_blank"
             rel="noopener"
           >
-            ★ GitHub<span class="hide-xs"> 开源</span>
+            <span data-ico="github" data-ico-size="14"></span>
+            <span>GitHub<span class="hide-xs"> 开源</span></span>
           </a>
         </div>
       </header>

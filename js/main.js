@@ -1,4 +1,5 @@
 import { loadByokConfig, saveByokConfig, DEFAULT_BYOK } from './utils/ai.js'
+import { icon } from './utils/icons.js'
 import { renderHome } from './tools/home.js'
 import { renderAudioExtract } from './tools/audioExtract.js'
 import { renderSubtitleStudio } from './tools/subtitleStudio.js'
@@ -158,6 +159,12 @@ document.getElementById('clearByok').addEventListener('click', () => {
   updateByokIndicator()
   byokModal.classList.remove('open')
   toast('已清空 API Key，所有本地功能继续免费可用')
+})
+
+// Hydrate all static precision SVG icons in shell
+document.querySelectorAll('[data-ico]').forEach((el) => {
+  const size = Number(el.dataset.icoSize) || 16
+  el.innerHTML = icon(el.dataset.ico, size)
 })
 
 updateByokIndicator()
