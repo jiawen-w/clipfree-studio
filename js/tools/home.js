@@ -252,6 +252,27 @@ export function renderHome(container, ctx) {
         </table>
       </div>
     </div>
+
+    <section class="qr-banner">
+      <div style="max-width:560px;">
+        <div class="hero-eyebrow" style="margin-bottom:12px;">
+          <span class="pulse-dot"></span>
+          <span><strong>持续更新</strong> · 更多开源效率神器与 AI 工具</span>
+        </div>
+        <h3 style="font-size:22px;font-weight:800;letter-spacing:-0.02em;margin-bottom:8px;">
+          扫码获取更多免费好玩的工具
+        </h3>
+        <p style="font-size:13px;color:var(--text-2);line-height:1.7;">
+          如果 ClipFree Studio 帮到了你，欢迎微信扫描右侧二维码。后续所有新做的免费开源工具、剪辑效率神器与实用教程都会第一时间同步分享。
+        </p>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <div class="qr-frame">
+          <img src="./assets/qrcode.jpg" alt="微信扫码获取更多免费好玩的工具" />
+        </div>
+        <span style="font-size:11px;color:var(--amber);font-weight:600;">微信扫一扫 · 免费获取</span>
+      </div>
+    </section>
   `
 
   // Spotlight hover effect on Bento cards

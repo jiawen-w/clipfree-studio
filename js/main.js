@@ -119,9 +119,20 @@ document.getElementById('closeByok').addEventListener('click', () => byokModal.c
 byokModal.addEventListener('click', (e) => {
   if (e.target === byokModal) byokModal.classList.remove('open')
 })
+const qrModal = document.getElementById('qrModal')
+document.getElementById('btnOpenQr').addEventListener('click', () => {
+  toggleDrawer(true)
+  qrModal.classList.add('open')
+})
+document.getElementById('closeQr').addEventListener('click', () => qrModal.classList.remove('open'))
+qrModal.addEventListener('click', (e) => {
+  if (e.target === qrModal) qrModal.classList.remove('open')
+})
+
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && byokModal.classList.contains('open')) {
-    byokModal.classList.remove('open')
+  if (e.key === 'Escape') {
+    if (byokModal.classList.contains('open')) byokModal.classList.remove('open')
+    if (qrModal.classList.contains('open')) qrModal.classList.remove('open')
   }
 })
 
